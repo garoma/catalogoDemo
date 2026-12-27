@@ -1327,7 +1327,7 @@ function novoProduto() {
 
 async function editarProduto(id) {
     const { data, error } = await supabaseClient
-        .from("produtos")
+        .from("demo_produtos")
         .select("*")
         .eq("id", id)
         .single();
