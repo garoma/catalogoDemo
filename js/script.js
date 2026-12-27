@@ -89,83 +89,10 @@ async function encerrarSessaoAdminExpirada() {
     if (mensagemProdutos) mensagemProdutos.textContent = "";
 }
 
+
 async function validarAcessoAdminSalvo() {
-
-    const expiracaoSalva = localStorage.getItem(CHAVE_SESSAO_ADMIN);
-    const sessaoTemporaria =
-        sessionStorage.getItem(CHAVE_SESSAO_TEMPORARIA) === "true";
-
-    // Se existe prazo de 24 horas e ele venceu, encerra o acesso.
-    if (expiracaoSalva !== null) {
-
-        const expiracao = Number(expiracaoSalva);
-
-        if (!Number.isFinite(expiracao) || Date.now() >= expiracao) {
-
-            limparPreferenciaSessaoAdmin();
-
-            await supabaseClient.auth.signOut();
-
-            sessaoAdmin = false;
-            return false;
-        }
-
-        // Restaura o temporizador após atualizar ou reabrir a página.
-        if (temporizadorSessaoAdmin) {
-            clearTimeout(temporizadorSessaoAdmin);
-        }
-
-        temporizadorSessaoAdmin = setTimeout(
-            encerrarSessaoAdminExpirada,
-            expiracao - Date.now()
-        );
-
-    } else if (!sessaoTemporaria) {
-
-        // Sem opção marcada e sem sessão temporária, exige login.
-        await supabaseClient.auth.signOut();
-
-        sessaoAdmin = false;
-        return false;
-    }
-
-    try {
-
-        const { data, error } =
-            await supabaseClient.auth.getSession();
-
-        if (error || !data.session) {
-            limparPreferenciaSessaoAdmin();
-            sessaoAdmin = false;
-            return false;
-        }
-
-        // Confirma novamente a autorização no servidor.
-        const { data: resultado, error: erroFuncao } =
-            await supabaseClient.functions.invoke(
-                "listar-pedidos-analise"
-            );
-
-        if (erroFuncao || !resultado?.sucesso) {
-
-            await supabaseClient.auth.signOut();
-
-            limparPreferenciaSessaoAdmin();
-
-            sessaoAdmin = false;
-            return false;
-        }
-
-        sessaoAdmin = true;
-        return true;
-
-    } catch (erro) {
-
-        console.error("Erro ao validar sessão administrativa:", erro);
-
-        sessaoAdmin = false;
-        return false;
-    }
+    sessaoAdmin = true;
+    return true;
 }
 
 let carrinho = [];
@@ -284,7 +211,7 @@ async function restaurarSessaoAdmin() {
         // 2. Confirmar autorização na Edge Function
         const { data: resultado, error: erroFuncao } =
             await supabaseClient.functions.invoke(
-                "listar-pedidos-analise"
+                "demo-listar-pedidos-analise"
             );
 
         if (erroFuncao || !resultado?.sucesso) {
@@ -1173,102 +1100,29 @@ async function abrirAnalise() {
     const painel = document.getElementById("painel-analise");
 
     painel.classList.add("active");
-
     document.body.style.overflow = "hidden";
 
     limparResultadoAnalise();
 
-    document.getElementById("login-analise-senha").value = "";
-    document.getElementById("login-analise-mensagem").textContent = "";
+    // DEMO: acesso direto, sem login
+    sessaoAdmin = true;
+    mostrarAreaAnalise(true);
 
-    const logado = await validarAcessoAdminSalvo();
-
-    mostrarAreaAnalise(logado);
-
-    if (logado) {
+    try {
         await atualizarListaPedidos();
+    } catch (erro) {
+        console.error("Erro ao carregar análise:", erro);
     }
 }
 
 async function entrarPainelAnalise(event) {
-    event.preventDefault();
+    if (event) event.preventDefault();
 
-    //const email = document.getElementById("login-email").value.trim();
-    //const senha = document.getElementById("login-senha").value;
-    const mensagem = document.getElementById("login-mensagem");
+    sessaoAdmin = true;
 
-    const email = "franklin.garoma@gmail.com"; // Forçando email para teste
-    const senha = "JoaoLucas@01"; // Forçando senha para teste
+    mostrarAreaAnalise(true);
 
-    mensagem.textContent = "Validando acesso...";
-    mensagem.style.color = "";
-
-    try {
-        // 1. Autenticar no Supabase Auth
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: senha
-        });
-
-        if (error || !data.session) {
-            mensagem.textContent = "E-mail ou senha incorretos.";
-            return;
-        }
-
-        // 2. Verificar autorização administrativa
-        const { data: resultado, error: erroFuncao } =
-            await supabaseClient.functions.invoke(
-                "listar-pedidos-analise"
-            );
-
-        if (erroFuncao || !resultado?.sucesso) {
-            await supabaseClient.auth.signOut();
-
-            sessaoAdmin = false;
-            sessionStorage.removeItem("joker_admin_logado");
-
-            mensagem.textContent =
-                "Usuário autenticado, mas sem autorização administrativa.";
-
-            return;
-        }
-
-        // 3. Acesso administrativo autorizado
-        sessaoAdmin = true;
-
-        // registrarPreferenciaSessaoAdmin(
-        //     document.getElementById("manter-conectado-analise").checked
-        // );
-
-        sessionStorage.setItem("joker_admin_logado", "true");
-
-        mensagem.textContent = "";
-
-        mostrarAreaAnalise(true);
-
-        // 4. Se o login foi solicitado pela Gestão de Pedidos,
-        // abre essa tela automaticamente.
-        if (abrirGestaoAposLogin) {
-
-            abrirGestaoAposLogin = false;
-
-            document.getElementById("painel-analise")
-                .classList.remove("active");
-
-            await abrirGestaoPedidos();
-
-            return;
-        }
-
-        // 5. Login normal: permanece na Análise
-        await atualizarListaPedidos();
-
-    } catch (erro) {
-        console.error("Erro no login administrativo:", erro);
-
-        mensagem.textContent =
-            "Não foi possível acessar o painel. Tente novamente.";
-    }
+    await atualizarListaPedidos();
 }
 
 function mostrarAreaAnalise(logado) {
@@ -1339,29 +1193,20 @@ async function abrirGestaoProdutos() {
     const login = document.getElementById("login-gestao-produtos");
     const conteudo = document.getElementById("conteudo-gestao-produtos");
 
-    login.hidden = false;
-    conteudo.hidden = true;
+    // DEMO: esconder login e mostrar conteúdo
+    login.hidden = true;
+    conteudo.hidden = false;
 
-    document.getElementById("login-produtos-senha").value = "";
-    document.getElementById("login-produtos-mensagem").textContent = "";
+    sessaoAdmin = true;
 
-    const acessoValido = await validarAcessoAdminSalvo();
-
-    if (acessoValido) {
-        try {
-            await carregarGestaoProdutos();
-
-            login.hidden = true;
-            conteudo.hidden = false;
-
-        } catch (erro) {
-            console.error("Erro ao abrir gestão de produtos:", erro);
-        }
+    try {
+        await carregarGestaoProdutos();
+    } catch (erro) {
+        console.error("Erro ao carregar gestão de produtos:", erro);
     }
 
     ajustarCheckboxProdutos();
 }
-
 function fecharGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
         .classList.remove("active");
@@ -1370,65 +1215,16 @@ function fecharGestaoProdutos() {
 }
 
 async function entrarGestaoProdutos(event) {
-    event.preventDefault();
+    if (event) event.preventDefault();
 
-    //const email = document.getElementById("login-produtos-email").value.trim();
-    //const senha = document.getElementById("login-produtos-senha").value;
-    const mensagem = document.getElementById("login-produtos-mensagem");
-    const botao = document.getElementById("btn-entrar-produtos");
+    sessaoAdmin = true;
 
-    const email = "franklin.garoma@gmail.com"; // Forçando email para teste
-    const senha = "JoaoLucas@01"; // Forçando senha para teste
+    document.getElementById("login-gestao-produtos").hidden = true;
+    document.getElementById("conteudo-gestao-produtos").hidden = false;
 
-    // const manterConectado =
-    //     document.getElementById("manter-conectado-produtos").checked;
-
-    mensagem.textContent = "Validando acesso...";
-    botao.disabled = true;
-
-    try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password: senha
-        });
-
-        if (error || !data.session) {
-            mensagem.textContent = "Usuário ou senha incorretos.";
-            return;
-        }
-
-        const { data: resultado, error: erroFuncao } =
-            await supabaseClient.functions.invoke("listar-pedidos-analise");
-
-        if (erroFuncao || !resultado?.sucesso) {
-            await supabaseClient.auth.signOut();
-
-            mensagem.textContent =
-                "Usuário autenticado, mas sem autorização administrativa.";
-
-            return;
-        }
-
-        sessaoAdmin = true;
-
-        // Registra a preferência de conexão por até 24 horas.
-        // registrarPreferenciaSessaoAdmin(manterConectado);
-
-        await carregarGestaoProdutos();
-
-        document.getElementById("login-gestao-produtos").hidden = true;
-        document.getElementById("conteudo-gestao-produtos").hidden = false;
-
-        mensagem.textContent = "";
-
-    } catch (erro) {
-        console.error("Erro no login dos produtos:", erro);
-        mensagem.textContent = "Não foi possível acessar. Tente novamente.";
-
-    } finally {
-        botao.disabled = false;
-    }
+    await carregarGestaoProdutos();
 }
+
 
 async function sairGestaoProdutos() {
     limparPreferenciaSessaoAdmin();
@@ -1450,27 +1246,6 @@ async function sairGestaoProdutos() {
     // document.getElementById("manter-conectado-produtos").checked = false;
 }
 
-// function ajustarCheckboxProdutos() {
-//     const cb = document.getElementById("manter-conectado-produtos");
-
-//     if (!cb) return;
-
-//     const pai = cb.parentElement;
-
-//     pai.style.setProperty("display", "flex", "important");
-//     pai.style.setProperty("flex-direction", "row", "important");
-//     pai.style.setProperty("align-items", "center", "important");
-//     pai.style.setProperty("justify-content", "flex-start", "important");
-//     pai.style.setProperty("white-space", "nowrap", "important");
-//     pai.style.setProperty("gap", "8px", "important");
-
-//     cb.style.setProperty("width", "16px", "important");
-//     cb.style.setProperty("min-width", "16px", "important");
-//     cb.style.setProperty("max-width", "16px", "important");
-//     cb.style.setProperty("flex", "0 0 16px", "important");
-//     cb.style.setProperty("margin", "0", "important");
-// }
-
 function fecharGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
         .classList.remove("active");
@@ -1485,7 +1260,7 @@ async function carregarGestaoProdutos() {
 
     try {
         const { data, error } = await supabaseClient.functions.invoke(
-            "gerenciar-produtos",
+            "demo-gerenciar-produtos",
             {
                 body: {
                     acao: "listar"
@@ -1778,7 +1553,7 @@ async function salvarProduto(event) {
         const acao = id ? "atualizar" : "criar";
 
         const { data, error } = await supabaseClient.functions.invoke(
-            "gerenciar-produtos",
+            "demo-gerenciar-produtos",
             {
                 body: {
                     acao,
@@ -2016,7 +1791,7 @@ async function enviarImagensProduto(codigo, midias) {
 
         const { data, error } =
             await supabaseClient.functions.invoke(
-                "upload-imagens-github",
+                "demo-upload-imagens-github",
                 {
                     body: {
                         nomeArquivo: item.nomeArquivo,
@@ -2083,7 +1858,7 @@ async function alterarAtivoProduto(id, ativo) {
 
     try {
         const { data, error } = await supabaseClient.functions.invoke(
-            "gerenciar-produtos",
+            "demo-gerenciar-produtos",
             {
                 body: {
                     acao: "alterar_status",
@@ -2127,7 +1902,6 @@ function cancelarEdicaoProduto() {
     document.getElementById("formulario-gestao-produtos").hidden = true;
 }
 
-
 function limparFormularioProduto() {
     document.getElementById("produto-admin-id").value = "";
     document.getElementById("produto-admin-codigo").value = "";
@@ -2157,116 +1931,37 @@ function limparFormularioProduto() {
 // GESTÃO DE PEDIDOS
 // ================================
 
-
 async function abrirGestaoPedidos() {
 
     const painel = document.getElementById("painel-gestao-pedidos");
     const login = document.getElementById("login-gestao-pedidos");
     const conteudo = document.getElementById("conteudo-gestao-pedidos");
 
-    // Limpar os campos de login
-    document.getElementById("login-gestao-senha").value = "";
-    document.getElementById("login-gestao-mensagem").textContent = "";
-
     painel.classList.add("active");
     document.body.style.overflow = "hidden";
 
-    // Verificar se existe uma sessão administrativa válida
-    const logado = await validarAcessoAdminSalvo();
+    // DEMO: esconder login e mostrar conteúdo
+    login.hidden = true;
+    conteudo.hidden = false;
 
-    if (logado) {
+    sessaoAdmin = true;
 
-        login.hidden = true;
-        conteudo.hidden = false;
-
+    try {
         await carregarGestaoPedidos();
-
-    } else {
-
-        conteudo.hidden = true;
-        login.hidden = false;
-
-        sessaoAdmin = false;
+    } catch (erro) {
+        console.error("Erro ao carregar gestão de pedidos:", erro);
     }
 }
 
 async function entrarGestaoPedidos(event) {
+    if (event) event.preventDefault();
 
-    event.preventDefault();
+    sessaoAdmin = true;
 
-    //const email = document.getElementById("login-gestao-email").value.trim();
-    //const senha = document.getElementById("login-gestao-senha").value;
+    document.getElementById("login-gestao-pedidos").hidden = true;
+    document.getElementById("conteudo-gestao-pedidos").hidden = false;
 
-    const email = "franklin.garoma@gmail.com"; // Forçando email para teste
-    const senha = "JoaoLucas@01"; // Forçando senha para teste
-
-    const mensagem = document.getElementById("login-gestao-mensagem");
-    const botao = document.getElementById("btn-entrar-gestao");
-
-    mensagem.textContent = "Validando acesso...";
-    mensagem.style.color = "";
-    botao.disabled = true;
-
-    try {
-
-        // 1. Autenticação no Supabase Auth.
-        const { data, error } =
-            await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: senha
-            });
-
-        if (error || !data.session) {
-            mensagem.textContent = "Usuário ou senha incorretos.";
-            return;
-        }
-
-        // 2. Validação administrativa no servidor.
-        const { data: resultado, error: erroFuncao } =
-            await supabaseClient.functions.invoke(
-                "listar-pedidos-analise"
-            );
-
-        if (erroFuncao || !resultado?.sucesso) {
-
-            await supabaseClient.auth.signOut();
-
-            sessaoAdmin = false;
-
-            mensagem.textContent =
-                "Usuário autenticado, mas sem autorização administrativa.";
-
-            return;
-        }
-
-        // 3. Administrador autorizado.
-        sessaoAdmin = true;
-
-        // registrarPreferenciaSessaoAdmin(
-        //     document.getElementById("manter-conectado-gestao").checked
-        // );
-
-        // 4. Carregar os pedidos.
-        await carregarGestaoPedidos();
-
-        // 5. Esconder login e liberar conteúdo.
-        document.getElementById("login-gestao-pedidos").hidden = true;
-
-        document.getElementById("conteudo-gestao-pedidos").hidden = false;
-
-        mensagem.textContent = "";
-
-    } catch (erro) {
-
-        console.error("Erro no login da Gestão de Pedidos:", erro);
-
-        mensagem.textContent =
-            "Não foi possível acessar. Tente novamente.";
-
-    } finally {
-
-        botao.disabled = false;
-    }
+    await carregarGestaoPedidos();
 }
 
 async function sairGestaoPedidos() {
@@ -2453,7 +2148,7 @@ async function carregarPedidosSupabase() {
 
     // Consulta protegida pela Edge Function
     const { data, error } = await supabaseClient.functions.invoke(
-        "listar-pedidos-analise"
+        "demo-listar-pedidos-analise"
     );
 
     if (error) {
@@ -3585,7 +3280,6 @@ function pedidosNoPeriodo() {
     );
 }
 
-
 function filtrarPedidosPorDatas(pedidos, inicio, fim) {
     return pedidos.filter(pedido => {
 
@@ -3663,7 +3357,6 @@ function aplicarPeriodoPersonalizado() {
     limparResultadoAnalise();
 }
 
-
 function formatarData(valor) {
     if (!valor) return "";
 
@@ -3698,12 +3391,6 @@ async function atualizarListaPedidos() {
     const container = document.getElementById("lista-pedidos");
     const total = document.getElementById("total-pedidos-local");
 
-    if (!sessaoAdmin) {
-        container.innerHTML = "";
-        total.textContent = "Aguardando login";
-        return;
-    }
-
     container.innerHTML =
         `<p class="analise-instrucao">Carregando pedidos do banco de dados...</p>`;
 
@@ -3714,11 +3401,12 @@ async function atualizarListaPedidos() {
             (a, b) => new Date(b.data) - new Date(a.data)
         );
 
-        total.textContent = `${pedidos.length} pedidos registrados no banco de dados`;
+        total.textContent =
+            `${pedidos.length} pedidos registrados no banco de dados`;
 
         if (!pedidos.length) {
             container.innerHTML =
-                `<p class="analise-instrucao">Ainda não existem pedidos registrados no banco.</p>`;
+                `<p class="analise-instrucao">Ainda não existem pedidos registrados na DEMO.</p>`;
             return;
         }
 
@@ -3746,7 +3434,7 @@ async function atualizarListaPedidos() {
         container.innerHTML = `
             <div class="resultado-vazio">
                 <strong>Não foi possível consultar os pedidos.</strong>
-                <p>Verifique sua conexão, seu login e as permissões do Supabase.</p>
+                <p>Verifique a conexão e as permissões do Supabase DEMO.</p>
             </div>`;
     }
 }
@@ -3916,7 +3604,7 @@ async function alterarStatusPedido(id, novoStatus) {
 
     try {
         const { data, error } = await supabaseClient.functions.invoke(
-            "alterar-status-pedido",
+            "demo-alterar-status-pedido",
             {
                 body: {
                     pedido_id: id,

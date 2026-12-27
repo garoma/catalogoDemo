@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <title>PRECINHO CARUARU | Varejo/Atacado</title>
+    <title>PRECINHO CARUARU - DEMO | Varejo/Atacado</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="./manifest.json">
 
@@ -13,7 +13,7 @@
 <body>
     <header class="topo">
         <div class="marca">
-            <h1>PRECINHO <span>CARUARU</span></h1>
+            <h1>PRECINHO <span>CARUARU - DEMO</span></h1>
             <small>VENDAS ONLINE DIRETO DE CARUARU • VAREJO & ATACADO</small>
         </div>
 
@@ -159,38 +159,6 @@
                         aria-label="Fechar">×</button>
             </div>
         </div>
-
-        <!-- LOGIN ORIGINAL -->
-        <section id="login-analise"
-            style="padding:24px;max-width:440px;margin:24px auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)">
-
-            <h3 style="margin-top:0">Acesso restrito</h3>
-            <p>Entre com seu usuário e senha para consultar as vendas.</p>
-
-            <form onsubmit="entrarPainelAnalise(event)">
-                <label style="display:block;margin:12px 0">Usuário
-                    <input id="login-email" type="text"
-                        autocomplete="username" required
-                        style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
-                </label>
-
-                <label style="display:block;margin:12px 0">Senha
-                    <input id="login-senha" type="password"
-                        autocomplete="current-password" required
-                        style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
-                </label>
-
-                <!-- <label style="display:flex;align-items:center;gap:8px;margin:15px 0;cursor:pointer">
-                    <input type="checkbox" id="manter-conectado-analise">
-                    Manter conectado por 1 dia
-                </label> -->
-
-                <button id="btn-entrar-analise" type="submit"
-                    class="btn-finalizar" style="width:100%">Entrar</button>
-
-                <p id="login-mensagem" role="alert" style="color:#b42318"></p>
-            </form>
-        </section>
 
         <div class="analise-conteudo" hidden>
 
@@ -407,7 +375,7 @@
         <!-- CABEÇALHO -->
         <div class="gestao-pedidos-cabecalho">
             <div>
-                <span class="gestao-pedidos-etiqueta">PRECINHO CARUARU</span>
+                <span class="gestao-pedidos-etiqueta">PRECINHO CARUARU - DEMO</span>
                 <h2>Gestão de Pedidos</h2>
                 <p>Consulte e gerencie os pedidos da sua loja.</p>
             </div>
@@ -426,55 +394,7 @@
             </div>
         </div>
 
-        <!-- LOGIN EXCLUSIVO DA GESTÃO DE PEDIDOS -->
-        <section id="login-gestao-pedidos"
-                class="login-gestao-pedidos">
-
-            <h3>Acesso restrito</h3>
-            <p>Entre com seu usuário e senha administrativos para consultar os pedidos.</p>
-
-            <form onsubmit="entrarGestaoPedidos(event)">
-
-                <label>
-                    Usuário
-                    <input
-                        id="login-gestao-email"
-                        type="text"
-                        autocomplete="username"
-                        required
-                        placeholder="Digite seu usuário">
-                </label>
-
-                <label>
-                    Senha
-                    <input
-                        id="login-gestao-senha"
-                        type="password"
-                        autocomplete="current-password"
-                        required
-                        placeholder="Digite sua senha">
-                </label>
-
-                <!-- <label style="display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;margin:15px 0;cursor:pointer;width:100%">
-                    <input
-                        type="checkbox"
-                        id="manter-conectado-gestao"
-                        style="width:16px;min-width:16px;margin:0;flex-shrink:0"
-                    >
-                    <span style="white-space:nowrap">Manter conectado por 1 dia</span>
-                </label> -->
-
-                <button id="btn-entrar-gestao"
-                        type="submit">
-                    Entrar
-                </button>
-
-                <p id="login-gestao-mensagem" role="alert"></p>
-
-            </form>
-        </section>
-
-        <!-- CONTEÚDO PROTEGIDO: SÓ APARECE APÓS LOGIN -->
+        <!-- CONTEÚDO PROTEGIDO -->
         <div id="conteudo-gestao-pedidos"
             class="gestao-pedidos-conteudo"
             hidden>
@@ -544,7 +464,7 @@
 
         <div class="gestao-pedidos-cabecalho">
             <div>
-                <span class="gestao-pedidos-etiqueta">PRECINHO CARUARU</span>
+                <span class="gestao-pedidos-etiqueta">PRECINHO CARUARU - DEMO</span>
                 <h2>Gestão de Produtos</h2>
                 <p>Cadastre e atualize os produtos da loja.</p>
             </div>
@@ -553,48 +473,6 @@
                     onclick="fecharGestaoProdutos()"
                     aria-label="Fechar">×</button>
         </div>
-
-        <!-- LOGIN -->
-        <section id="login-gestao-produtos"
-                class="login-gestao-pedidos">
-
-            <h3>Acesso restrito</h3>
-            <p>Entre com seu usuário e senha administrativos.</p>
-
-            <form onsubmit="entrarGestaoProdutos(event)">
-
-                <label>
-                    Usuário
-                    <input id="login-produtos-email"
-                        type="text"
-                        autocomplete="username"
-                        required
-                        placeholder="Digite seu usuário">
-                </label>
-
-                <label>
-                    Senha
-                    <input id="login-produtos-senha"
-                        type="password"
-                        autocomplete="current-password"
-                        required
-                        placeholder="Digite sua senha">
-                </label>
-
-                <!-- <div id="opcao-manter-produtos">
-                    <input
-                        type="checkbox"
-                        id="manter-conectado-produtos">
-                    <span>Manter conectado por 1 dia</span>
-                </div> -->
-
-                <button id="btn-entrar-produtos" type="submit">
-                    Entrar
-                </button>
-
-                <p id="login-produtos-mensagem" role="alert"></p>
-            </form>
-        </section>
 
         <!-- CONTEÚDO PROTEGIDO -->
         <div id="conteudo-gestao-produtos"
