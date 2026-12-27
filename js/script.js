@@ -1095,23 +1095,25 @@ function irParaCategorias() {
 // PAINEL DE ANÁLISE DE VENDAS
 // ================================
 
-async function abrirAnalise() {
 
+async function abrirAnalise() {
     const painel = document.getElementById("painel-analise");
 
     painel.classList.add("active");
     document.body.style.overflow = "hidden";
 
+    // A DEMO não exige login.
+    sessaoAdmin = true;
+
     limparResultadoAnalise();
 
-    // DEMO: acesso direto, sem login
-    sessaoAdmin = true;
+    // Mostrar diretamente a área de análises.
     mostrarAreaAnalise(true);
 
     try {
         await atualizarListaPedidos();
     } catch (erro) {
-        console.error("Erro ao carregar análise:", erro);
+        console.error("Erro ao carregar análises:", erro);
     }
 }
 
@@ -1183,30 +1185,31 @@ function limparResultadoAnalise() {
 // GESTÃO DE PRODUTOS
 // ================================
 
+
 async function abrirGestaoProdutos() {
-
-    document.getElementById("painel-gestao-produtos")
-        .classList.add("active");
-
-    document.body.style.overflow = "hidden";
-
-    const login = document.getElementById("login-gestao-produtos");
+    const painel = document.getElementById("painel-gestao-produtos");
     const conteudo = document.getElementById("conteudo-gestao-produtos");
 
-    // DEMO: esconder login e mostrar conteúdo
-    login.hidden = true;
-    conteudo.hidden = false;
+    painel.classList.add("active");
+    document.body.style.overflow = "hidden";
 
+    // A DEMO não exige login.
     sessaoAdmin = true;
+
+    // Mostra o conteúdo de gestão.
+    if (conteudo) {
+        conteudo.hidden = false;
+    }
 
     try {
         await carregarGestaoProdutos();
     } catch (erro) {
-        console.error("Erro ao carregar gestão de produtos:", erro);
+        console.error("Erro ao abrir gestão de produtos:", erro);
     }
 
     ajustarCheckboxProdutos();
 }
+
 function fecharGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
         .classList.remove("active");
@@ -1225,26 +1228,6 @@ async function entrarGestaoProdutos(event) {
     await carregarGestaoProdutos();
 }
 
-
-async function sairGestaoProdutos() {
-    limparPreferenciaSessaoAdmin();
-
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-        alert("Não foi possível sair do painel.");
-        return;
-    }
-
-    sessaoAdmin = false;
-
-    document.getElementById("conteudo-gestao-produtos").hidden = true;
-    document.getElementById("login-gestao-produtos").hidden = false;
-    document.getElementById("login-produtos-senha").value = "";
-    document.getElementById("login-produtos-mensagem").textContent = "";
-
-    // document.getElementById("manter-conectado-produtos").checked = false;
-}
 
 function fecharGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
@@ -1931,25 +1914,26 @@ function limparFormularioProduto() {
 // GESTÃO DE PEDIDOS
 // ================================
 
-async function abrirGestaoPedidos() {
 
+async function abrirGestaoPedidos() {
     const painel = document.getElementById("painel-gestao-pedidos");
-    const login = document.getElementById("login-gestao-pedidos");
     const conteudo = document.getElementById("conteudo-gestao-pedidos");
 
     painel.classList.add("active");
     document.body.style.overflow = "hidden";
 
-    // DEMO: esconder login e mostrar conteúdo
-    login.hidden = true;
-    conteudo.hidden = false;
-
+    // A DEMO não exige login.
     sessaoAdmin = true;
+
+    // Mostrar o conteúdo da gestão.
+    if (conteudo) {
+        conteudo.hidden = false;
+    }
 
     try {
         await carregarGestaoPedidos();
     } catch (erro) {
-        console.error("Erro ao carregar gestão de pedidos:", erro);
+        console.error("Erro ao abrir gestão de pedidos:", erro);
     }
 }
 
@@ -1962,26 +1946,6 @@ async function entrarGestaoPedidos(event) {
     document.getElementById("conteudo-gestao-pedidos").hidden = false;
 
     await carregarGestaoPedidos();
-}
-
-async function sairGestaoPedidos() {
-
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-        alert("Não foi possível encerrar a sessão.");
-        console.error(error);
-        return;
-    }
-
-    sessaoAdmin = false;
-
-    document.getElementById("conteudo-gestao-pedidos").hidden = true;
-    document.getElementById("login-gestao-pedidos").hidden = false;
-
-    document.getElementById("login-gestao-email").value = "";
-    document.getElementById("login-gestao-senha").value = "";
-    document.getElementById("login-gestao-mensagem").textContent = "";
 }
 
 function fecharGestaoPedidos() {
@@ -3465,26 +3429,6 @@ function exportarPedidos() {
     link.click();
 
     URL.revokeObjectURL(url);
-}
-
-async function sairGestaoPedidos() {
-    try {
-        await supabaseClient.auth.signOut();
-
-        sessaoAdmin = false;
-
-        document.getElementById("conteudo-gestao-pedidos").hidden = true;
-        document.getElementById("login-gestao-pedidos").hidden = false;
-
-        document.getElementById("btn-sair-gestao").hidden = true;
-
-        document.getElementById("login-gestao-senha").value = "";
-        document.getElementById("login-gestao-mensagem").textContent = "";
-
-    } catch (erro) {
-        console.error("Erro ao sair da Gestão de Pedidos:", erro);
-        alert("Não foi possível encerrar a sessão.");
-    }
 }
 
 // ================================

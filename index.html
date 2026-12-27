@@ -147,20 +147,18 @@
 
         <div class="analise-cabecalho">
             <div>
-                <span class="analise-etiqueta">JOKER JEANS</span>
+                <span class="analise-etiqueta">PRECINHO CARUARU - DEMO</span>
                 <h2>Consultor de Negócios</h2>
                 <p>Entenda suas vendas, identifique oportunidades e cuide da saúde da sua loja.</p>
             </div>
 
             <div style="display:flex;gap:8px;align-items:center">
-                <button id="btn-sair-analise" class="btn-exportar"
-                        onclick="sairPainelAnalise()" hidden>Sair</button>
                 <button class="analise-fechar" onclick="fecharAnalise()"
                         aria-label="Fechar">×</button>
             </div>
         </div>
 
-        <div class="analise-conteudo" hidden>
+        <div class="analise-conteudo">
 
             <!-- FILTRO DE PERÍODO -->
             <section class="filtros-periodo">
@@ -381,13 +379,6 @@
             </div>
 
             <div style="display:flex;gap:8px;align-items:center">
-                <button id="btn-sair-gestao"
-                        class="btn-exportar"
-                        onclick="sairGestaoPedidos()"
-                        hidden>
-                    Sair
-                </button>
-
                 <button class="gestao-pedidos-fechar"
                         onclick="fecharGestaoPedidos()"
                         aria-label="Fechar">×</button>
@@ -398,14 +389,6 @@
         <div id="conteudo-gestao-pedidos"
             class="gestao-pedidos-conteudo"
             hidden>
-
-            <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
-                <button type="button"
-                        onclick="sairGestaoPedidos()"
-                        style="background:#b42318; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer;">
-                    Sair
-                </button>
-            </div>
 
             <section class="pedidos-local">
                 <h3>Consultar pedidos</h3>
@@ -481,12 +464,6 @@
 
             <div class="produtos-admin-topo">
                 <h3>Produtos cadastrados</h3>
-
-                <button type="button"
-                        onclick="sairGestaoProdutos()"
-                        class="produtos-admin-sair">
-                    Sair
-                </button>
             </div>
 
             <button type="button"
