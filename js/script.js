@@ -3604,7 +3604,7 @@ async function carregarProdutos() {
         grid.innerHTML = "<p>Carregando produtos...</p>";
 
         const { data, error } = await supabaseClient
-            .from("produtos")
+            .from("demo-produtos")
             .select(`
                 id,
                 codigo,
