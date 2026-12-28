@@ -164,7 +164,7 @@ function salvarPedidos(pedidos) {
  * Registra o pedido no PostgreSQL centralizado.
  */
 async function registrarPedidoNoSupabase(pedido) {
-    const { data, error } = await supabaseClient.rpc("registrar_pedido", {
+    const { data, error } = await supabaseClient.rpc("demo_registrar_pedido", {
         p_pedido: {
             numero: pedido.numero,
             data: pedido.data,
@@ -2157,19 +2157,36 @@ async function carregarPedidosSupabase() {
     return pedidosCache;
 }
 
+
 function agregarProdutos(pedidos) {
-    const mapa = new Map(produtos.map(produto => [
-        produto.nome,
-        {
-            nome: produto.nome,
-            pecas: 0,
-            faturamento: 0
-        }
-    ]));
+    const mapa = new Map();
+
+    // Índice dos produtos DEMO pelo ID.
+    const produtosPorId = new Map(
+        produtos.map(produto => [
+            Number(produto.produtoId),
+            produto
+        ])
+    );
 
     pedidos.forEach(pedido => {
-        pedido.itens.forEach(item => {
-            const nome = item.produto;
+
+        // Considera somente vendas realizadas.
+        if (normalizarStatus(pedido.status) !== "realizado") {
+            return;
+        }
+
+        (pedido.itens || []).forEach(item => {
+
+            // Primeiro identifica pelo produto_id.
+            const produtoCadastrado = produtosPorId.get(
+                Number(item.produtoId)
+            );
+
+            // Usa o nome cadastrado na tabela DEMO.
+            const nome = produtoCadastrado?.nome ||
+                item.produto ||
+                "Produto não identificado";
 
             if (!mapa.has(nome)) {
                 mapa.set(nome, {
@@ -2181,12 +2198,18 @@ function agregarProdutos(pedidos) {
 
             const registro = mapa.get(nome);
 
-            registro.pecas += Number(item.quantidadePecas || 0);
-            registro.faturamento += Number(item.subtotal || 0);
+            registro.pecas += Number(
+                item.quantidadePecas || 0
+            );
+
+            registro.faturamento += Number(
+                item.subtotal || 0
+            );
         });
     });
 
-    return [...mapa.values()].sort((a, b) => b.pecas - a.pecas);
+    return [...mapa.values()]
+        .sort((a, b) => b.pecas - a.pecas);
 }
 
 function escaparHTML(valor) {
