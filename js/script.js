@@ -2844,7 +2844,6 @@ function executarAnaliseExtra(tipo) {
     return true;
 }
 
-
 function executarAnalise(tipo) {
     const pedidos = pedidosNoPeriodo();
     const resultado = document.getElementById("resultado-analise");

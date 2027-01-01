@@ -1,0 +1,41 @@
+/* Painéis Produtos, Pedidos e Análises no padrão da vitrine.
+   Carregar DEPOIS de style.css e tema-loja.css */
+:root{--p-roxo:#6d0b91;--p-fundo:#f3f1f5;--p-borda:#e9e5ec}
+
+#painel-gestao-produtos,#painel-gestao-pedidos,#painel-analise{background:var(--p-fundo);padding:0 0 90px}
+
+/* Cabeçalho roxo fixo */
+.painel-gestao-pedidos .gestao-pedidos-cabecalho,#painel-analise .analise-cabecalho{position:sticky;top:0;z-index:10;flex-shrink:0;background:var(--p-roxo);color:#fff;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+.gestao-pedidos-cabecalho h2,#painel-analise .analise-cabecalho h2{font-size:19px;margin:2px 0}
+.gestao-pedidos-cabecalho p,#painel-analise .analise-cabecalho p{color:#f1e4f6;font-size:12px}
+.gestao-pedidos-etiqueta,#painel-analise .analise-etiqueta{color:#ffd233;letter-spacing:.5px}
+#painel-analise .analise-fechar{background:transparent;color:#fff}
+#painel-analise .analise-cabecalho .btn-exportar{background:#fff;color:var(--p-roxo)}
+
+/* Cartões */
+.painel-gestao-pedidos .login-gestao-pedidos,#login-analise,
+#painel-analise :is(.filtros-periodo,.perguntas-analise,.resultado-analise-area,.gestao-pedidos-local),
+#painel-gestao-pedidos .pedidos-local,
+#painel-gestao-produtos :is(#formulario-gestao-produtos,.produto-admin-card),
+#painel-gestao-pedidos .pedido-registro{background:#fff;border:1px solid var(--p-borda);border-radius:10px;box-shadow:none}
+#painel-analise .gestao-pedidos-local,#painel-gestao-pedidos .pedidos-local{padding:15px}
+.painel-gestao-pedidos .gestao-pedidos-conteudo{margin:12px auto;padding:0 12px}
+
+/* Botões principais */
+.painel-gestao-pedidos .login-gestao-pedidos button,#painel-analise .btn-finalizar,
+#painel-gestao-produtos .produtos-admin-novo,#painel-gestao-produtos #btn-salvar-produto,
+#painel-analise .pedido-acoes button:first-child{background:var(--p-roxo);color:#fff}
+#painel-gestao-produtos .produtos-admin-novo{width:100%;font-weight:bold}
+#painel-gestao-produtos .produto-admin-acoes-card button:first-child{background:#fff;color:var(--p-roxo);border:1px solid var(--p-roxo)}
+#painel-analise .btn-exportar{border-color:var(--p-roxo);color:var(--p-roxo)}
+
+/* Campos */
+.painel-gestao-pedidos :is(input,select,textarea),#painel-analise :is(input,select){border:1px solid #ddd;border-radius:8px;font-size:16px}
+.painel-gestao-pedidos :is(input,select,textarea):focus,#painel-analise :is(input,select):focus{outline:2px solid var(--p-roxo)}
+#painel-gestao-pedidos #filtro-pedidos{margin-bottom:14px}
+
+/* Análises */
+#painel-analise .perguntas-analise details{padding:10px;border-color:var(--p-borda)}
+#painel-analise .perguntas-analise details[open] summary{color:var(--p-roxo)}
+#painel-analise .perguntas-analise details button span{background:var(--p-roxo)}
+#painel-analise .resultado-destaque{border-left:4px solid var(--p-roxo);background:#f8f2fa}
