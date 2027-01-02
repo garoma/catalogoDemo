@@ -673,33 +673,6 @@ function openModal(index) {
     pauseAllVideos();
 }
 
-// function atualizarQuantidadeModal() {
-
-//     const tipoPreco = document.getElementById("tipo-preco-select").value;
-//     const produto = produtos[currentProduct];
-
-//     const container = document.getElementById("container-quantidade");
-
-//     container.innerHTML = `
-//         <label for="tamanho-select">
-//             ${tipoPreco === "varejo" ? "Quantidade" : "Quantidade de grades"}
-//         </label>
-
-//         <select id="tamanho-select">
-//             <option value="">Selecione a quantidade</option>
-
-//             ${produto.grades.map(grade =>
-//                 `<option value="${parseInt(grade, 10)}">
-//                     ${tipoPreco === "varejo"
-//                         ? grade
-//                         : `${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}`}
-//                 </option>`
-//             ).join("")}
-//         </select>
-//     `;
-// }
-
-
 function atualizarQuantidadeModal() {
 
     const tipoPreco = document.getElementById("tipo-preco-select").value;
@@ -1127,14 +1100,23 @@ async function entrarPainelAnalise(event) {
     await atualizarListaPedidos();
 }
 
-function mostrarAreaAnalise(logado) {
-    document.getElementById("login-analise").hidden = logado;
-    document.querySelector(".analise-conteudo").hidden = !logado;
 
+function mostrarAreaAnalise(logado) {
+    const login = document.getElementById("login-analise");
+    const conteudo = document.querySelector(".analise-conteudo");
     const btnSair = document.getElementById("btn-sair-analise");
 
+    // Na DEMO, o painel fica sempre disponível.
+    if (conteudo) {
+        conteudo.hidden = false;
+    }
+
+    if (login) {
+        login.hidden = true;
+    }
+
     if (btnSair) {
-        btnSair.hidden = !logado;
+        btnSair.hidden = true;
     }
 }
 
@@ -3711,3 +3693,208 @@ if (document.readyState === "loading") {
     init();
 }
 
+// =====================================
+// CONSULTOR DE NEGÓCIOS COM IA
+// =====================================
+
+let historicoConsultorIA = [];
+let consultorIAOcupado = false;
+
+// Data local no formato YYYY-MM-DD
+function dataLocalConsultorIA(data) {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, "0");
+    const dia = String(data.getDate()).padStart(2, "0");
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+// Calcula o período selecionado na tela
+function obterPeriodoConsultorIA() {
+    const filtro = document.getElementById("filtro-periodo");
+    const hoje = new Date();
+
+    let inicio = new Date(hoje);
+    let fim = new Date(hoje);
+
+    if (filtro.value === "personalizado") {
+        const campoInicio = document.getElementById("filtro-inicio");
+        const campoFim = document.getElementById("filtro-fim");
+
+        if (!campoInicio.value || !campoFim.value) {
+            throw new Error("Selecione as datas inicial e final do período.");
+        }
+
+        if (campoInicio.value > campoFim.value) {
+            throw new Error("A data inicial não pode ser posterior à data final.");
+        }
+
+        return {
+            inicio: campoInicio.value,
+            fim: campoFim.value
+        };
+    }
+
+    if (filtro.value === "30") {
+        inicio.setDate(inicio.getDate() - 29);
+    } else if (filtro.value === "90") {
+        inicio.setDate(inicio.getDate() - 89);
+    } else if (filtro.value === "6m") {
+        inicio.setMonth(inicio.getMonth() - 6);
+    } else if (filtro.value === "12m") {
+        inicio.setMonth(inicio.getMonth() - 12);
+    }
+
+    return {
+        inicio: dataLocalConsultorIA(inicio),
+        fim: dataLocalConsultorIA(fim)
+    };
+}
+
+// Adiciona mensagem na conversa
+function adicionarMensagemConsultorIA(tipo, texto) {
+    const conversa = document.getElementById("consultor-ia-conversa");
+
+    const mensagem = document.createElement("div");
+    mensagem.className = `consultor-ia-mensagem ${tipo}`;
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = tipo === "usuario"
+        ? "Você"
+        : "Consultor IA";
+
+    const conteudo = document.createElement("p");
+    conteudo.textContent = texto;
+
+    mensagem.appendChild(titulo);
+    mensagem.appendChild(conteudo);
+
+    conversa.appendChild(mensagem);
+    conversa.scrollTop = conversa.scrollHeight;
+
+    return mensagem;
+}
+
+// Botões de perguntas sugeridas
+function perguntarConsultorIA(pergunta) {
+    const campo = document.getElementById("consultor-ia-pergunta");
+
+    campo.value = pergunta;
+    campo.focus();
+
+    document.getElementById("form-consultor-ia")
+        .requestSubmit();
+}
+
+// Envia a pergunta para a Edge Function
+async function enviarPerguntaConsultorIA(event) {
+    event.preventDefault();
+
+    if (consultorIAOcupado) return;
+
+    const campo = document.getElementById("consultor-ia-pergunta");
+    const botao = document.getElementById("btn-consultor-ia");
+    const status = document.getElementById("consultor-ia-status");
+
+    const pergunta = campo.value.trim();
+
+    if (!pergunta) return;
+
+    let periodo;
+
+    try {
+        periodo = obterPeriodoConsultorIA();
+    } catch (erro) {
+        status.textContent = erro.message;
+        status.style.color = "#b42318";
+        return;
+    }
+
+    consultorIAOcupado = true;
+    botao.disabled = true;
+    botao.textContent = "Consultando...";
+    status.textContent = "Analisando os dados da sua loja...";
+    status.style.color = "#64748b";
+
+    adicionarMensagemConsultorIA("usuario", pergunta);
+
+    campo.value = "";
+
+    const mensagemCarregando = adicionarMensagemConsultorIA(
+        "assistente",
+        "Estou analisando suas informações. Aguarde um instante..."
+    );
+
+    try {
+        // Mantém um contexto curto das perguntas e respostas anteriores.
+        // A Edge Function continua recebendo uma única pergunta.
+        const contextoAnterior = historicoConsultorIA
+            .slice(-4)
+            .map(item => `${item.tipo}: ${item.texto}`)
+            .join("\n");
+
+        const perguntaComContexto = (
+            contextoAnterior
+                ? `CONTEXTO DA CONVERSA ANTERIOR:\n${contextoAnterior}\n\nNOVA PERGUNTA:\n${pergunta}`
+                : pergunta
+        ).slice(-1500);
+
+        const { data, error } =
+            await supabaseClient.functions.invoke("demo-consultor-ia", {
+                body: {
+                    pergunta: perguntaComContexto,
+                    inicio: periodo.inicio,
+                    fim: periodo.fim
+                }
+            });
+
+        mensagemCarregando.remove();
+
+        if (error) {
+            console.error("Erro na chamada consultor-ia:", error);
+            throw new Error(
+                "Não foi possível acessar o consultor. Verifique sua conexão e tente novamente."
+            );
+        }
+
+        if (!data || !data.sucesso) {
+            throw new Error(
+                data?.mensagem || "O consultor não conseguiu responder."
+            );
+        }
+
+        adicionarMensagemConsultorIA("assistente", data.resposta);
+
+        historicoConsultorIA.push(
+            { tipo: "Usuário", texto: pergunta },
+            { tipo: "Consultor", texto: data.resposta }
+        );
+
+        // Guarda somente as últimas interações para não acumular contexto.
+        historicoConsultorIA = historicoConsultorIA.slice(-4);
+
+        status.textContent =
+            `Análise concluída. Período: ${periodo.inicio} até ${periodo.fim}.`;
+
+        status.style.color = "#15803d";
+
+    } catch (erro) {
+        console.error("Erro no Consultor IA:", erro);
+
+        mensagemCarregando.remove();
+
+        adicionarMensagemConsultorIA(
+            "assistente erro",
+            erro.message || "Ocorreu um erro inesperado."
+        );
+
+        status.textContent = "Não foi possível concluir a consulta.";
+        status.style.color = "#b42318";
+
+    } finally {
+        consultorIAOcupado = false;
+        botao.disabled = false;
+        botao.textContent = "✦ Perguntar ao consultor";
+        campo.focus();
+    }
+}

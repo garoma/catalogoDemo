@@ -201,6 +201,73 @@
                 <p>Somente pedidos finalizados são considerados nas análises.</p>
             </section>
 
+ CONSULTOR DE NEGÓCIOS COM IA -->
+            <section class="consultor-ia-area">
+                <div class="consultor-ia-cabecalho">
+                    <div>
+                        <span class="consultor-ia-etiqueta">INTELIGÊNCIA ARTIFICIAL</span>
+                        <h3>Converse com seu Consultor IA</h3>
+                        <p>
+                            Pergunte sobre vendas, produtos, clientes e oportunidades
+                            para melhorar os resultados da sua loja.
+                        </p>
+                    </div>
+                    <span class="consultor-ia-icone">✦</span>
+                </div>
+
+                <div id="consultor-ia-conversa" class="consultor-ia-conversa"
+                    aria-live="polite">
+                    <div class="consultor-ia-mensagem assistente">
+                        <strong>Consultor IA</strong>
+                        <p>
+                            Olá! Estou pronto para analisar os dados da sua loja.
+                            O que você gostaria de descobrir?
+                        </p>
+                    </div>
+                </div>
+
+                <form id="form-consultor-ia" class="consultor-ia-form"
+                    onsubmit="enviarPerguntaConsultorIA(event)">
+                    <label for="consultor-ia-pergunta">
+                        Sua pergunta
+                    </label>
+
+                    <textarea
+                        id="consultor-ia-pergunta"
+                        rows="3"
+                        maxlength="1500"
+                        placeholder="Ex.: Quais produtos devo divulgar mais para aumentar minhas vendas?"
+                        required></textarea>
+
+                    <div class="consultor-ia-acoes">
+                        <small id="consultor-ia-status">
+                            Análise baseada nos dados do período selecionado.
+                        </small>
+
+                        <button id="btn-consultor-ia" type="submit"
+                                class="btn-finalizar">
+                            ✦ Perguntar ao consultor
+                        </button>
+                    </div>
+                </form>
+
+                <div class="consultor-ia-sugestoes">
+                    <span>Experimente perguntar:</span>
+                    <button type="button"
+                            onclick="perguntarConsultorIA('Quais são minhas maiores oportunidades de crescimento?')">
+                        Oportunidades de crescimento
+                    </button>
+                    <button type="button"
+                            onclick="perguntarConsultorIA('Quais produtos merecem mais divulgação?')">
+                        Produtos para divulgar
+                    </button>
+                    <button type="button"
+                            onclick="perguntarConsultorIA('O que devo fazer nos próximos 30 dias para melhorar minhas vendas?')">
+                        Plano de ação
+                    </button>
+                </div>
+            </section>
+
             <!-- INDICADORES GERAIS -->
             <section class="perguntas-analise">
                 <h3>O que você gostaria de descobrir?</h3>
